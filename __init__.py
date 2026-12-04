@@ -13,11 +13,6 @@ from .contracts import (
     ICleaningPipeline,
 )
 
-from .exceptions import (
-    CleaningError,
-    DataValidationError,
-)
-
 from .dataset import DataSet
 from .missing_values import MissingValueHandler
 from .text_normalizer import TextNormalizer
@@ -35,8 +30,6 @@ __all__ = [
     "ISchemaValidator",
     "ICleaningReport",
     "ICleaningPipeline",
-    "CleaningError",
-    "DataValidationError",
     "DataSet",
     "MissingValueHandler",
     "TextNormalizer",
