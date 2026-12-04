@@ -1,28 +1,37 @@
 """
 DataCleanKit
-A Python library for data cleaning and preprocessing.
+An object-oriented Python library for data cleaning, normalization, validation, and reporting.
 """
 
+__version__ = "0.1.0"
+
 from .contracts import (
-    IDataSet,
-    IMissingValueHandler,
-    ITextNormalizer,
-    IDuplicateRemover,
-    ISchemaValidator,
-    ICleaningReport,
+    CleaningError,
+    DataValidationError,
     ICleaningPipeline,
+    ICleaningReport,
+    IDataSet,
+    IDuplicateRemover,
+    IMissingValueHandler,
+    ISchemaValidator,
+    ITextNormalizer,
+)
+from .dataset import DataSet
+from .duplicate_remover import DuplicateRemover
+from .missing_values import MissingValueHandler
+from .pipeline import CleaningPipeline
+from .report import CleaningReport, StepRecord, format_step_line
+from .schema_validator import SchemaValidator
+from .text_normalizer import (
+    PunctuationTextNormalizer,
+    TextNormalizer,
+    TextNormalizerBatch,
 )
 
-from .dataset import DataSet
-from .missing_values import MissingValueHandler
-from .text_normalizer import TextNormalizer
-from .duplicate_remover import DuplicateRemover
-from .schema_validator import SchemaValidator
-from .pipeline import CleaningPipeline
-from .report import CleaningReport
-
-
 __all__ = [
+    "__version__",
+    "CleaningError",
+    "DataValidationError",
     "IDataSet",
     "IMissingValueHandler",
     "ITextNormalizer",
@@ -33,8 +42,12 @@ __all__ = [
     "DataSet",
     "MissingValueHandler",
     "TextNormalizer",
+    "PunctuationTextNormalizer",
+    "TextNormalizerBatch",
     "DuplicateRemover",
     "SchemaValidator",
     "CleaningPipeline",
     "CleaningReport",
+    "StepRecord",
+    "format_step_line",
 ]
