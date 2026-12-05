@@ -1,5 +1,5 @@
 import pandas as pd
-from .contracts import IDataSet, DataValidationError
+from contracts import IDataSet, DataValidationError
 
 
 class DataSet(IDataSet):
