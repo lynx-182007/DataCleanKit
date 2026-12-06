@@ -129,11 +129,13 @@ DataCleanKit/
 
 ## Authors
 
-| Member 
+| Members | |
 |---|---|
-| Lingcong | Ubsuban | Eduria | Katipunan | Macaranas
-
-Other team members: add your name and the part you built.
+| Lingcong | 
+| Ubsuban |
+| Eduria |
+| Katipunan |
+| Macaranas |
 
 ## License
 
