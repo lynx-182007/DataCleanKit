@@ -132,8 +132,6 @@ DataCleanKit/
 └── LICENSE
 ```
 
-Other team members: add your name and the part you built.
-
 ## License
 
 MIT – see [LICENSE](LICENSE).
