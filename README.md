@@ -132,9 +132,7 @@ DataCleanKit/
 └── LICENSE
 ```
 
-## Contributors
-
-Add your team members and roles here.
+Other team members: add your name and the part you built.
 
 ## License
 
