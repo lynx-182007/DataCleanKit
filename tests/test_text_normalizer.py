@@ -2,14 +2,11 @@ import os
 import sys
 import unittest
 
-# Ensure the project root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 try:
-    # Matches the main DataCleanKit repository structure (__init__.py)
     from __init__ import DataValidationError
 except ImportError:
-    # Matches the local DataCleanKitDraft structure (contracts.py)
     from contracts import DataValidationError
 
 from text_normalizer import (
@@ -42,11 +39,11 @@ class TestTextNormalizer(unittest.TestCase):
     def test_invalid_input_type_raises_validation_error(self):
         normalizer = TextNormalizer()
         with self.assertRaises(DataValidationError):
-            normalizer.trim_whitespace(12345)  # type: ignore[arg-type]
+            normalizer.trim_whitespace(12345)  
         with self.assertRaises(DataValidationError):
-            normalizer.change_case(None)  # type: ignore[arg-type]
+            normalizer.change_case(None) 
         with self.assertRaises(DataValidationError):
-            normalizer.normalize_text(["not", "a", "str"])  # type: ignore[arg-type]
+            normalizer.normalize_text(["not", "a", "str"])  
 
 
 class TestPunctuationTextNormalizer(unittest.TestCase):
@@ -62,7 +59,7 @@ class TestPunctuationTextNormalizer(unittest.TestCase):
     def test_invalid_input_raises_validation_error(self):
         normalizer = PunctuationTextNormalizer()
         with self.assertRaises(DataValidationError):
-            normalizer.normalize_text(999)  # type: ignore[arg-type]
+            normalizer.normalize_text(999) 
 
 
 class TestTextNormalizerBatch(unittest.TestCase):
@@ -77,7 +74,7 @@ class TestTextNormalizerBatch(unittest.TestCase):
     def test_normalize_many_invalid_item_raises_validation_error(self):
         batch = TextNormalizerBatch(TextNormalizer())
         with self.assertRaises(DataValidationError):
-            batch.normalize_many(["valid text", 42])  # type: ignore[list-item]
+            batch.normalize_many(["valid text", 42])  
 
 
 if __name__ == "__main__":
