@@ -102,8 +102,6 @@ CleaningPipeline(DataSet(data), report=report).add_step(DuplicateRemover()).run_
 | Dunder methods | `__repr__`, `__eq__`, `__lt__`, `__len__`, `__iter__` |
 | Composition | `CleaningPipeline` contains a `DataSet`, a `CleaningReport` and its steps |
 
-A class diagram is in [`docs/UML.md`](docs/UML.md).
-
 ## Run the demonstration
 
 ```bash
@@ -124,13 +122,18 @@ DataCleanKit/
 ├── datacleankit/       # Library source
 ├── tests/              # Unit and integration tests
 ├── examples/           # Demonstration scripts
-├── docs/               # UML class diagram
-├── .github/workflows/  # Continuous integration
 ├── README.md
-├── CHANGELOG.md
 ├── pyproject.toml
 └── LICENSE
 ```
+
+## Authors
+
+| Member | Main contribution |
+|---|---|
+| Lingcong | Ubsuban | Eduria | Katipunan | Macaranas
+
+Other team members: add your name and the part you built.
 
 ## License
 
