@@ -1,6 +1,8 @@
 # Author: Lingcong
+"""Duplicate record removal for DataCleanKit."""
 
-from contracts import DataValidationError, IDuplicateRemover
+
+from .contracts import DataValidationError, IDuplicateRemover
 
 
 def _freeze_value(value):
@@ -27,7 +29,13 @@ class DuplicateRemover(IDuplicateRemover):
     """Removes duplicate dataset records while preserving original order."""
 
     def __init__(self, subset=None):
-        self.subset = list(subset) if subset is not None else None
+        """Create a remover; ``subset`` limits comparison to those columns."""
+        self._subset = list(subset) if subset is not None else None
+
+    @property
+    def subset(self):
+        """Return a copy of the subset columns (None means all columns)."""
+        return None if self._subset is None else list(self._subset)
 
     def remove_duplicates(self, data):
         """Remove duplicate records while preserving unique records."""
@@ -45,13 +53,13 @@ class DuplicateRemover(IDuplicateRemover):
                     f"Record at index {idx} must be a dict, got '{type(row).__name__}'."
                 )
 
-            if self.subset is not None:
-                missing_cols = [col for col in self.subset if col not in row]
+            if self._subset is not None:
+                missing_cols = [col for col in self._subset if col not in row]
                 if missing_cols:
                     raise DataValidationError(
                         f"Record at index {idx} is missing subset columns: {missing_cols}"
                     )
-                key = tuple((col, _freeze_value(row[col])) for col in self.subset)
+                key = tuple((col, _freeze_value(row[col])) for col in self._subset)
             else:
                 key = tuple(
                     sorted((_freeze_value(k), _freeze_value(v)) for k, v in row.items())
