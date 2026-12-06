@@ -1,6 +1,8 @@
 # Author: Ubsuban
+"""Step records and summary reports for DataCleanKit pipelines."""
 
-from contracts import CleaningError, ICleaningReport
+
+from .contracts import CleaningError, ICleaningReport
 
 
 def format_step_line(step_name, details):
@@ -15,6 +17,7 @@ class StepRecord:
     """Represents a single recorded cleaning or validation step."""
 
     def __init__(self, step_name, details=None, order=0):
+        """Create a record for one step; ``order`` is its execution index."""
         if not step_name or not step_name.strip():
             raise CleaningError("Step name cannot be empty.")
         self._step_name = step_name.strip()
@@ -37,12 +40,14 @@ class StepRecord:
         return self._order
 
     def __repr__(self):
+        """Return a readable description of the object."""
         return (
             f"StepRecord(step_name={self._step_name!r}, "
             f"order={self._order!r}, details={self._details!r})"
         )
 
     def __eq__(self, other):
+        """Return True when both objects hold equal state."""
         if not isinstance(other, StepRecord):
             return NotImplemented
         return (
@@ -52,6 +57,7 @@ class StepRecord:
         )
 
     def __lt__(self, other):
+        """Order step records by execution order."""
         if not isinstance(other, StepRecord):
             return NotImplemented
         return self._order < other._order
@@ -61,6 +67,7 @@ class CleaningReport(ICleaningReport):
     """Stores step execution logs and builds/displays the cleaning summary report."""
 
     def __init__(self):
+        """Create an empty report."""
         self._steps = []
         self._initial_rows = 0
         self._final_rows = 0
@@ -145,12 +152,14 @@ class CleaningReport(ICleaningReport):
         return self._summary
 
     def __repr__(self):
+        """Return a readable description of the object."""
         return (
             f"CleaningReport(initial_rows={self._initial_rows!r}, "
             f"final_rows={self._final_rows!r}, steps={len(self._steps)!r})"
         )
 
     def __eq__(self, other):
+        """Return True when both objects hold equal state."""
         if not isinstance(other, CleaningReport):
             return NotImplemented
         return (
