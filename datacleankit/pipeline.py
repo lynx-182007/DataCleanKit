@@ -1,6 +1,8 @@
 # Author: Ubsuban
+"""Cleaning pipeline that coordinates the DataCleanKit components."""
 
-from contracts import (
+
+from .contracts import (
     CleaningError,
     DataValidationError,
     ICleaningPipeline,
@@ -11,61 +13,21 @@ from contracts import (
     ISchemaValidator,
     ITextNormalizer,
 )
-
-
-class _DefaultReport(ICleaningReport):
-    """Fallback ICleaningReport implementation when no report is injected."""
-
-    def __init__(self):
-        self._steps = []
-        self._initial_rows = 0
-        self._final_rows = 0
-        self._warnings = []
-        self._summary = ""
-
-    @property
-    def summary(self):
-        return self._summary
-
-    def set_row_counts(self, initial_rows, final_rows):
-        if initial_rows < 0 or final_rows < 0:
-            raise CleaningError("Row counts cannot be negative.")
-        self._initial_rows = initial_rows
-        self._final_rows = final_rows
-
-    def record_step(self, step_name, details=None):
-        if not step_name or not step_name.strip():
-            raise CleaningError("Step name cannot be empty.")
-        self._steps.append({
-            "step": step_name.strip(),
-            "details": dict(details) if details else {},
-        })
-
-    def add_warning(self, message):
-        if message and message.strip():
-            self._warnings.append(message.strip())
-
-    def generate_report(self):
-        rows_removed = max(0, self._initial_rows - self._final_rows)
-        self._summary = (
-            f"Initial Rows: {self._initial_rows} | "
-            f"Final Rows: {self._final_rows} | "
-            f"Rows Removed: {rows_removed} | "
-            f"Steps: {len(self._steps)}"
-        )
-        return self._summary
-
-    def display_report(self):
-        if not self._summary:
-            self.generate_report()
-        print(self._summary)
-        return self._summary
+from .report import CleaningReport
 
 
 def _apply_step(step_item, current_data):
-    """
-    Execute a single cleaning or validation step against current_data and return
-    (step_name, updated_data). Raises CleaningError if unsupported.
+    """Execute one step against ``current_data`` (a list of dict records).
+
+    ``step_item`` is a component, or a ``(component, option)`` tuple where the
+    option is a fill value (missing values), ``"trim"``/``"case"``/``"normalize"``
+    (text) or a schema dict (validator).
+
+    Returns:
+        ``(step_name, updated_data)``.
+
+    Raises:
+        CleaningError: If the component type is unsupported.
     """
     if isinstance(step_item, tuple) and len(step_item) == 2:
         component, option = step_item
@@ -119,12 +81,13 @@ class CleaningPipeline(ICleaningPipeline):
     """Coordinates modular cleaning and validation components over an IDataSet."""
 
     def __init__(self, dataset, report=None, steps=None):
+        """Create a pipeline for ``dataset`` with an optional report and initial steps."""
         if not isinstance(dataset, IDataSet):
             raise CleaningError("Pipeline dataset must implement IDataSet.")
         if report is not None and not isinstance(report, ICleaningReport):
             raise CleaningError("Pipeline report must implement ICleaningReport.")
         self._dataset = dataset
-        self._report = report if report is not None else _DefaultReport()
+        self._report = report if report is not None else CleaningReport()
         self._steps = []
         if steps:
             for item in steps:
@@ -172,7 +135,7 @@ class CleaningPipeline(ICleaningPipeline):
         if not self._steps:
             raise CleaningError("Cannot run an empty pipeline. Add at least one step.")
 
-        current_data = list(self._dataset.get_data())
+        current_data = self._dataset.get_records()
         initial_rows = len(current_data)
 
         try:
@@ -180,7 +143,7 @@ class CleaningPipeline(ICleaningPipeline):
                 before_count = len(current_data)
                 step_name, updated_data = _apply_step(step_item, current_data)
                 self._dataset.update_data(updated_data)
-                current_data = list(self._dataset.get_data())
+                current_data = self._dataset.get_records()
                 after_count = len(current_data)
                 if hasattr(self._report, "record_step"):
                     self._report.record_step(
@@ -209,12 +172,14 @@ class CleaningPipeline(ICleaningPipeline):
         return self._report.display_report()
 
     def __repr__(self):
+        """Return a readable description of the object."""
         return (
             f"CleaningPipeline(dataset={self._dataset.__class__.__name__!r}, "
             f"steps={len(self._steps)!r}, report={self._report.__class__.__name__!r})"
         )
 
     def __eq__(self, other):
+        """Return True when both objects hold equal state."""
         if not isinstance(other, CleaningPipeline):
             return NotImplemented
         return (
