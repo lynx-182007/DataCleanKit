@@ -1,10 +1,9 @@
-
 """Unit tests for the MissingValueHandler module."""
 
 import unittest
 import math
 
-from datacleankit.missing_values import MissingValueHandler
+from datacleankit import MissingValueHandler
 from datacleankit import DataValidationError
 
 
@@ -86,3 +85,13 @@ class TestMissingValueHandler(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPerColumnFill(unittest.TestCase):
+    def test_fill_with_dict_only_touches_named_columns(self):
+        handler = MissingValueHandler()
+        data = [{"city": "", "score": None, "note": None}]
+        result = handler.fill_missing(data, {"city": "unknown", "score": 0})
+        self.assertEqual(result, [{"city": "unknown", "score": 0, "note": None}])
+        self.assertEqual(data[0]["city"], "")  # input untouched
+        self.assertEqual(handler.get_operations(), ["Filled 2 missing values"])
