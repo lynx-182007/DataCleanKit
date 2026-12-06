@@ -1,15 +1,7 @@
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-try:
-    from __init__ import DataValidationError
-except ImportError:
-    from contracts import DataValidationError
-
-from text_normalizer import (
+from datacleankit import (
+    DataValidationError,
     PunctuationTextNormalizer,
     TextNormalizer,
     TextNormalizerBatch,
