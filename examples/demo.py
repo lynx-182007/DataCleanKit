@@ -1,45 +1,53 @@
-"""Demonstration script for datacleankit."""
+"""Demonstration script for DataCleanKit.
 
-from datacleankitdraft import (
+Run from the project root after installing the package:
+
+    python examples/demo.py
+"""
+
+import pandas as pd
+
+from datacleankit import (
     CleaningPipeline,
+    CleaningReport,
     DataSet,
     DuplicateRemover,
-    MissingValueImputer,
+    MissingValueHandler,
     SchemaValidator,
     TextNormalizer,
 )
 
 
-def main() -> None:
-    sample_records = [
-        {"user_id": 101, "full_name": "  Maria   Santos ", "city": "Cagayan de Oro", "score": 88},
-        {"user_id": 101, "full_name": "maria santos", "city": "cagayan de oro", "score": 88},
-        {"user_id": 102, "full_name": "  Juan Dela Cruz", "city": "", "score": None},
-        {"user_id": 103, "full_name": "Ana Reyes", "city": "Davao", "score": 95},
-    ]
+def main():
+    """Clean a small student table and print the results and the report."""
+    raw = pd.DataFrame(
+        {
+            "user_id": [101, 101, 102, 103],
+            "full_name": ["  Maria   Santos ", "maria santos", "  Juan Dela Cruz", "Ana Reyes"],
+            "city": ["Cagayan de Oro", "cagayan de oro", "", "Davao"],
+            "score": pd.array([88, 88, None, 95], dtype="Int64"),  # nullable int
+        }
+    )
+    dataset = DataSet(raw)
+    print("Initial dataset:", dataset)
+    print(raw, "\n")
 
-    dataset = DataSet(rows=sample_records, name="students_raw")
-    print("Initial dataset:", repr(dataset))
-    print("Initial length:", len(dataset))
-
-    pipeline = CleaningPipeline(name="student_clean_pipeline")
-    pipeline.add_step(TextNormalizer(columns=["full_name", "city"]))
-    pipeline.add_step(MissingValueImputer(fill_values={"city": "unknown", "score": 0}))
-    pipeline.add_step(DuplicateRemover(subset=["user_id"]))
+    report = CleaningReport()
+    pipeline = CleaningPipeline(dataset, report=report)
+    pipeline.add_step((TextNormalizer("lower"), "normalize"))
+    pipeline.add_step((MissingValueHandler(), {"city": "unknown", "score": 0}))  # per-column fill
+    pipeline.add_step(DuplicateRemover(subset=["full_name"]))
     pipeline.add_step(
-        SchemaValidator(
-            required_columns=["user_id", "full_name", "city", "score"],
-            expected_types={"user_id": int, "score": int},
-            custom_rules={"score": lambda s: isinstance(s, int) and 0 <= s <= 100},
-        )
+        (SchemaValidator(), {"user_id": int, "full_name": str, "city": str, "score": int})
     )
 
-    cleaned = pipeline.run(dataset)
-    print("\nCleaned rows:")
+    cleaned = pipeline.clean_data()
+    print("Cleaned rows:")
     for row in cleaned:
         print(" ", row)
 
-    print("\n" + pipeline.report.summary_text())
+    print()
+    report.display_report()
 
 
 if __name__ == "__main__":
