@@ -1,6 +1,8 @@
 # Author: Lingcong
+"""Column and type validation for DataCleanKit."""
 
-from contracts import DataValidationError, ISchemaValidator
+
+from .contracts import DataValidationError, ISchemaValidator
 
 
 class SchemaValidator(ISchemaValidator):
@@ -63,6 +65,7 @@ class SchemaValidator(ISchemaValidator):
 
     @staticmethod
     def _validate_inputs(data, schema):
+        """Check that data is a list of dicts and schema is a non-empty dict."""
         if not isinstance(data, list):
             raise DataValidationError(
                 f"Expected dataset records as a list, got '{type(data).__name__}'."
