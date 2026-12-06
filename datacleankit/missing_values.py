@@ -1,10 +1,9 @@
-
 """Missing value detection and handling for DataCleanKit."""
 
 import math
 from copy import deepcopy
 
-from . import IMissingValueHandler, DataValidationError
+from .contracts import IMissingValueHandler, DataValidationError
 
 
 class MissingValueHandler(IMissingValueHandler):
@@ -13,6 +12,7 @@ class MissingValueHandler(IMissingValueHandler):
     MISSING_STRINGS = {"", "na", "n/a", "null", "none", "nan"}
 
     def __init__(self):
+        """Create a handler with an empty operation history."""
         self.__operations = []
 
     @staticmethod
@@ -56,7 +56,17 @@ class MissingValueHandler(IMissingValueHandler):
         return summary
 
     def fill_missing(self, data, value):
-        """Replace missing values with a specified value."""
+        """Replace missing values.
+
+        Args:
+            data: List of dict records.
+            value: One replacement used for every column, or a dict of
+                ``{column: replacement}`` to fill only those columns, each
+                with its own value.
+
+        Returns:
+            A new list of records (the input is not modified).
+        """
         self._validate_data(data)
 
         cleaned_data = deepcopy(data)
@@ -64,9 +74,15 @@ class MissingValueHandler(IMissingValueHandler):
 
         for row in cleaned_data:
             for column, item in row.items():
-                if self._is_missing(item):
+                if not self._is_missing(item):
+                    continue
+                if isinstance(value, dict):
+                    if column not in value:
+                        continue
+                    row[column] = value[column]
+                else:
                     row[column] = value
-                    count += 1
+                count += 1
 
         self.__operations.append(
             f"Filled {count} missing values"
@@ -110,6 +126,7 @@ class MissingValueHandler(IMissingValueHandler):
         return self.__operations.copy()
 
     def __repr__(self):
+        """Return a readable description of the object."""
         return (
             f"MissingValueHandler("
             f"operations={len(self.__operations)})"
