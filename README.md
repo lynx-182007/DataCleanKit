@@ -129,7 +129,7 @@ DataCleanKit/
 
 ## Authors
 
-| Member | Main contribution |
+| Member 
 |---|---|
 | Lingcong | Ubsuban | Eduria | Katipunan | Macaranas
 
