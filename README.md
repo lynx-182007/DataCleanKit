@@ -127,6 +127,80 @@ DataCleanKit/
 └── LICENSE
 ```
 
+## Class Diagram
+
+```mermaid
+classDiagram
+    IDataSet <|-- DataSet
+    IMissingValueHandler <|-- MissingValueHandler
+    ITextNormalizer <|-- TextNormalizer
+    TextNormalizer <|-- PunctuationTextNormalizer
+    IDuplicateRemover <|-- DuplicateRemover
+    ISchemaValidator <|-- SchemaValidator
+    ICleaningReport <|-- CleaningReport
+    ICleaningPipeline <|-- CleaningPipeline
+
+    CleaningPipeline o-- IDataSet : uses
+    CleaningPipeline o-- ICleaningReport : records to
+    CleaningPipeline ..> IMissingValueHandler : runs
+    CleaningPipeline ..> ITextNormalizer : runs
+    CleaningPipeline ..> IDuplicateRemover : runs
+    CleaningPipeline ..> ISchemaValidator : runs
+    CleaningReport *-- StepRecord : contains
+    TextNormalizerBatch o-- ITextNormalizer : uses
+    CleaningError <|-- DataValidationError
+
+    class DataSet {
+        -_data
+        +load_data(data)
+        +get_records()
+        +update_data(data)
+    }
+    class MissingValueHandler {
+        -__operations
+        +detect_missing(data)
+        +fill_missing(data, value)
+        +drop_missing(data)
+    }
+    class TextNormalizer {
+        -_case_mode
+        +trim_whitespace(text)
+        +change_case(text)
+        +normalize_text(text)
+    }
+    class PunctuationTextNormalizer {
+        +normalize_text(text)
+    }
+    class TextNormalizerBatch {
+        +normalize_many(texts)
+    }
+    class DuplicateRemover {
+        -_subset
+        +remove_duplicates(data)
+    }
+    class SchemaValidator {
+        +validate_columns(data, schema)
+        +validate_types(data, schema)
+    }
+    class CleaningPipeline {
+        -_steps
+        +add_step(step_item)
+        +clean_data()
+        +run_pipeline()
+    }
+    class CleaningReport {
+        -_steps
+        +record_step(name, details)
+        +generate_report()
+        +display_report()
+    }
+    class StepRecord {
+        +step_name
+        +details
+        +order
+    }
+```
+
 ## Authors
 
 | Members | |
