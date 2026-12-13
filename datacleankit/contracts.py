@@ -1,3 +1,5 @@
+"""Abstract contracts (interfaces) and exceptions for DataCleanKit."""
+
 from abc import ABC, abstractmethod
 
 
@@ -36,6 +38,10 @@ class IDataSet(ABC):
     @abstractmethod
     def get_data(self):
         """Return the current dataset records."""
+
+    @abstractmethod
+    def get_records(self):
+        """Return the current dataset as a list of dictionaries."""
 
     @abstractmethod
     def update_data(self, data):
