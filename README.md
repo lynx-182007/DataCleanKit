@@ -3,6 +3,11 @@
 DataCleanKit is an object-oriented Python library for cleaning, normalizing,
 deduplicating, validating, and reporting on tabular data.
 
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![PyPI version](https://img.shields.io/pypi/v/datacleankit?color=orange)](https://pypi.org/project/datacleankit/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-unittest-brightgreen)](tests)
+[![Code style: PEP 8](https://img.shields.io/badge/code%20style-PEP%208-lightgrey)](https://peps.python.org/pep-0008/)
 ## Features
 
 | Class / Component | Description |
@@ -21,17 +26,16 @@ deduplicating, validating, and reporting on tabular data.
 
 ## Installation
 
-From PyPI (once published):
+From PyPI:
 
 ```bash
 pip install datacleankit
 ```
 
-From the project root (development):
+From the project root (main):
 
 ```bash
-python -m pip install -e ".[dev]"
-```
+python -m pip install -e .```
 
 > On Windows you can use `py` instead of `python`.
 
