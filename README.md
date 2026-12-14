@@ -5,12 +5,14 @@ deduplicating, validating, and reporting on tabular data.
 
 ## Features
 
-- **`DataSet`** – stores data (a pandas DataFrame or a list of dicts) and hands out safe copies.
-- **`MissingValueHandler`** – detect, fill (one value or per column), and drop missing values.
-- **`TextNormalizer` / `PunctuationTextNormalizer`** – trim whitespace, change case, strip punctuation.
-- **`DuplicateRemover`** – remove duplicate records (all columns or a subset).
-- **`SchemaValidator`** – validate columns and value types against a schema.
-- **`CleaningPipeline` / `CleaningReport`** – run the steps in order and summarize what changed.
+| Class / Component | Description |
+|---|---|
+| **`DataSet`** | Stores data (a pandas DataFrame or a list of dictionaries) and provides safe copies. |
+| **`MissingValueHandler`** | Detects, fills (using one value or per-column values), and drops missing values. |
+| **`TextNormalizer` / `PunctuationTextNormalizer`** | Trims whitespace, changes text case, and removes punctuation. |
+| **`DuplicateRemover`** | Removes duplicate records across all columns or a selected subset. |
+| **`SchemaValidator`** | Validates columns and value types against a defined schema. |
+| **`CleaningPipeline` / `CleaningReport`** | Executes cleaning steps in order and summarizes the changes made. |
 
 ## Requirements
 
