@@ -332,13 +332,13 @@ CleaningReport *-- StepRecord : contains
 
 ## Authors
 
-| Members | |
-|---|---|
-| Lingcong | 
-| Ubsuban |
-| Eduria |
+| DS2C- G6   |
+| :-------- |
+| Eduria    |
 | Katipunan |
+| Lingcong  |
 | Macaranas |
+| Ubsuban   |
 
 ## License
 
