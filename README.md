@@ -1,13 +1,13 @@
 # DataCleanKit
 
-DataCleanKit is an object-oriented Python library for cleaning, normalizing,
-deduplicating, validating, and reporting on tabular data.
+DataCleanKit is an object-oriented Python library for cleaning, normalizing, deduplicating, validating, and reporting on tabular data.
 
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![PyPI version](https://img.shields.io/pypi/v/datacleankit?color=orange)](https://pypi.org/project/datacleankit/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-unittest-brightgreen)](tests)
 [![Code style: PEP 8](https://img.shields.io/badge/code%20style-PEP%208-lightgrey)](https://peps.python.org/pep-0008/)
+
 ## Features
 
 | Class / Component | Description |
@@ -26,104 +26,236 @@ deduplicating, validating, and reporting on tabular data.
 
 ## Installation
 
-From PyPI:
+**From PyPI:**
 
 ```bash
 pip install datacleankit
 ```
 
-From the project root (main):
+**From the project root (main branch):**
 
 ```bash
 python -m pip install -e .
 ```
 
-> On Windows you can use `py` instead of `python`.
+> On Windows, you can use `py` instead of `python`.
 
+## Usage
 
-## Quick start
+DataCleanKit provides reusable classes for cleaning and preprocessing tabular data. Users can apply individual components or combine them using `CleaningPipeline` to perform multiple cleaning operations in sequence.
+
+### 1. Quick Start
+
+The following example demonstrates how to initialize a dataset, fill missing values, remove duplicates, and execute a cleaning pipeline.
 
 ```python
 import pandas as pd
+
 from datacleankit import (
-    CleaningPipeline, DataSet, DuplicateRemover, MissingValueHandler,
+    CleaningPipeline,
+    DataSet,
+    DuplicateRemover,
+    MissingValueHandler,
 )
 
+# Create a sample dataset
 data = pd.DataFrame({
     "name": ["Ana", "Ana", "Ben"],
     "age": [None, None, 20],
 })
 
+# Initialize the pipeline
 pipeline = CleaningPipeline(DataSet(data))
-pipeline.add_step((MissingValueHandler(), 0))   # fill every missing value with 0
-pipeline.add_step(DuplicateRemover())           # drop duplicate rows
 
+# Add cleaning steps
+pipeline.add_step((MissingValueHandler(), 0))
+pipeline.add_step(DuplicateRemover())
+
+# Execute the cleaning process
 print(pipeline.clean_data())
-# [{'name': 'Ana', 'age': 0}, {'name': 'Ben', 'age': 20.0}]   (pandas stores the column as float)
 ```
 
-`DataSet` accepts a DataFrame or a list of dictionaries. The cleaning
-components work on lists of dictionaries; `CleaningPipeline` converts between
-the two for you (missing values become `None`).
+**Output:**
 
-### Pipeline steps
+```text
+[{'name': 'Ana', 'age': 0}, {'name': 'Ben', 'age': 20.0}]
+```
 
-`add_step` takes a component, or a `(component, option)` tuple:
+`DataSet` accepts a DataFrame or a list of dictionaries. The cleaning components work on lists of dictionaries; `CleaningPipeline` converts between the two for you (missing values become `None`).
+
+### 2. Working with DataSet
+
+The `DataSet` class stores the dataset and provides methods for accessing and updating records.
+
+```python
+dataset = DataSet(data)
+
+# Access the dataset
+print(dataset.get_data())
+
+# Get records as a list of dictionaries
+print(dataset.get_records())
+```
+
+### 3. Handling Missing Values
+
+The `MissingValueHandler` class detects, fills, and removes missing values.
+
+```python
+handler = MissingValueHandler()
+
+# Detect missing values
+print(handler.detect_missing(data.to_dict("records")))
+
+# Fill missing values
+cleaned_data = handler.fill_missing(
+    data.to_dict("records"),
+    0
+)
+
+print(cleaned_data)
+```
+
+### 4. Normalizing Text
+
+The `TextNormalizer` class trims whitespace and standardizes text formatting. The `PunctuationTextNormalizer` subclass also removes punctuation.
+
+```python
+# Standard text normalization
+normalizer = TextNormalizer("title")
+
+print(normalizer.normalize_text("  hello   WORLD "))
+
+# Punctuation normalization
+punctuation_normalizer = PunctuationTextNormalizer()
+
+print(punctuation_normalizer.normalize_text("Hi, there!!"))
+```
+
+### 5. Removing Duplicate Records
+
+The `DuplicateRemover` class removes duplicate records from a dataset. It can also use a selected subset of columns.
+
+```python
+remover = DuplicateRemover()
+
+unique_data = remover.remove_duplicates(
+    data.to_dict("records")
+)
+
+print(unique_data)
+```
+
+### 6. Validating the Data Schema
+
+The `SchemaValidator` class checks whether the dataset contains the required columns and whether their values match the expected data types.
+
+```python
+validator = SchemaValidator()
+
+# Define the expected schema
+schema = {
+    "name": str,
+    "age": int
+}
+
+# Validate columns and data types
+validator.validate_columns(
+    data.to_dict("records"), schema
+)
+
+validator.validate_types(
+    data.to_dict("records"), schema
+)
+```
+
+### 7. Using the CleaningPipeline
+
+The `CleaningPipeline` class combines different cleaning components and executes them in sequence.
+
+```python
+pipeline = CleaningPipeline(DataSet(data))
+
+# Add cleaning steps
+pipeline.add_step((MissingValueHandler(), 0))
+pipeline.add_step((TextNormalizer(), "normalize"))
+pipeline.add_step(DuplicateRemover())
+
+# Execute the cleaning process
+cleaned_data = pipeline.clean_data()
+
+print(cleaned_data)
+```
+
+### 8. Generating a Cleaning Report
+
+The `CleaningReport` class records and summarizes the cleaning operations performed by the pipeline.
+
+```python
+report = CleaningReport()
+
+# Attach the report to the pipeline
+pipeline = CleaningPipeline(
+    DataSet(data),
+    report=report
+)
+
+# Add a cleaning step
+pipeline.add_step(DuplicateRemover())
+
+# Run the pipeline
+pipeline.run_pipeline()
+
+# Generate and display the report
+print(report.generate_report())
+report.display_report()
+```
+
+### Pipeline Steps
+
+`add_step()` takes a component or a `(component, option)` tuple.
 
 | Component | Option | Meaning |
 |---|---|---|
-| `MissingValueHandler` | *(none)* | drop rows with missing values |
-| `MissingValueHandler` | a value, or `{column: value}` | fill missing values |
-| `TextNormalizer` | `"trim"`, `"case"` or `"normalize"` (default) | what to apply to string values |
-| `DuplicateRemover` | – | remove duplicates |
-| `SchemaValidator` | `{column: type}` (required) | validate columns and types |
+| `MissingValueHandler` | *(none)* | Drops rows with missing values. |
+| `MissingValueHandler` | A value or `{column: value}` | Fills missing values. |
+| `TextNormalizer` | `"trim"`, `"case"`, or `"normalize"` (default) | Specifies which text normalization operation to apply. |
+| `DuplicateRemover` | – | Removes duplicate records. |
+| `SchemaValidator` | `{column: type}` (required) | Validates columns and data types. |
 
-### Using a component on its own
+> **Tip:** pandas converts integer columns containing missing values into floating-point columns. If a schema expects `int`, use a nullable integer column such as `pd.array([1, None], dtype="Int64")`. See `examples/demo.py`.
 
-```python
-from datacleankit import TextNormalizer, PunctuationTextNormalizer
+## Object-Oriented Design
 
-TextNormalizer("title").normalize_text("  hello   WORLD ")        # 'Hello World'
-PunctuationTextNormalizer().normalize_text("Hi, there!!")          # 'hi there'
-```
+DataCleanKit applies object-oriented programming principles to organize its data-cleaning components into reusable and maintainable classes.
 
-### Reports
-
-```python
-from datacleankit import CleaningReport
-report = CleaningReport()
-CleaningPipeline(DataSet(data), report=report).add_step(DuplicateRemover()).run_pipeline()
-```
-
-> Tip: pandas turns integer columns that contain missing values into floats.
-> If a schema expects `int`, use a nullable integer column
-> (`pd.array([1, None], dtype="Int64")`) – see `examples/demo.py`.
-
-## Object-oriented design
-
-| Concept | Where |
+| Concept | Implementation |
 |---|---|
-| Classes | `DataSet`, `MissingValueHandler`, `TextNormalizer`, `DuplicateRemover`, `SchemaValidator`, `CleaningPipeline`, `CleaningReport`, `StepRecord` |
-| Encapsulation | private/protected attributes with properties (`DataSet.data`, `TextNormalizer.case_mode`, `DuplicateRemover.subset`, `CleaningReport.step_records`) |
-| Inheritance | every component implements an abstract contract in `contracts.py`; `PunctuationTextNormalizer(TextNormalizer)` |
-| Polymorphism | `PunctuationTextNormalizer.normalize_text` overrides the parent; the pipeline treats all components through their contracts |
-| Dunder methods | `__repr__`, `__eq__`, `__lt__`, `__len__`, `__iter__` |
-| Composition | `CleaningPipeline` contains a `DataSet`, a `CleaningReport` and its steps |
+| **Classes** | `DataSet`, `MissingValueHandler`, `TextNormalizer`, `DuplicateRemover`, `SchemaValidator`, `CleaningPipeline`, `CleaningReport`, and `StepRecord`. |
+| **Encapsulation** | Private and protected attributes with properties, such as `DataSet.data`, `TextNormalizer.case_mode`, `DuplicateRemover.subset`, and `CleaningReport.step_records`. |
+| **Inheritance** | Components implement abstract contracts in `contracts.py`; `PunctuationTextNormalizer` inherits from `TextNormalizer`. |
+| **Polymorphism** | `PunctuationTextNormalizer.normalize_text()` overrides the parent method, while the pipeline works with components through their contracts. |
+| **Dunder Methods** | Special methods such as `__repr__`, `__eq__`, `__lt__`, `__len__`, and `__iter__`. |
+| **Composition** | `CleaningPipeline` contains a `DataSet`, a `CleaningReport`, and its cleaning steps. |
 
-## Run the demonstration
+## Run the Demonstration
+
+To see the different components working together, run the demonstration script included in the project:
 
 ```bash
 python examples/demo.py
 ```
 
-## Run tests
+## Run Tests
+
+Install the project and run the test suite:
 
 ```bash
 python -m pip install -e .
 python -m pytest -v
 ```
 
-## Project layout
+## Project Layout
 
 ```text
 DataCleanKit/
@@ -332,13 +464,13 @@ CleaningReport *-- StepRecord : contains
 
 ## Authors
 
-| DS2C- G6   |
-| :-------- |
-| Eduria    |
+| DS2C - G6 |
+|:---|
+| Eduria |
 | Katipunan |
-| Lingcong  |
+| Lingcong |
 | Macaranas |
-| Ubsuban   |
+| Ubsuban |
 
 ## License
 
