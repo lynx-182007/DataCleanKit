@@ -119,7 +119,7 @@ python examples/demo.py
 ## Run tests
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -e .
 python -m pytest -v
 ```
 
