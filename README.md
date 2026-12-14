@@ -35,9 +35,11 @@ pip install datacleankit
 From the project root (main):
 
 ```bash
-python -m pip install -e .```
+python -m pip install -e .
+```
 
 > On Windows you can use `py` instead of `python`.
+
 
 ## Quick start
 
