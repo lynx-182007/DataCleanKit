@@ -130,75 +130,196 @@ DataCleanKit/
 ## Class Diagram
 
 ```mermaid
+%%{init: {
+  'theme': 'base',
+  'flowchart': {
+    'curve': 'linear'
+  },
+  'themeVariables': {
+    'primaryColor': '#DCEBFF',
+    'primaryTextColor': '#163A63',
+    'primaryBorderColor': '#3674B5',
+    'lineColor': '#3674B5',
+    'secondaryColor': '#EAF3FF',
+    'tertiaryColor': '#F4F8FF',
+    'background': '#FFFFFF',
+    'fontFamily': 'Arial'
+  }
+}}%%
+
 classDiagram
-    IDataSet <|-- DataSet
-    IMissingValueHandler <|-- MissingValueHandler
-    ITextNormalizer <|-- TextNormalizer
-    TextNormalizer <|-- PunctuationTextNormalizer
-    IDuplicateRemover <|-- DuplicateRemover
-    ISchemaValidator <|-- SchemaValidator
-    ICleaningReport <|-- CleaningReport
-    ICleaningPipeline <|-- CleaningPipeline
+direction LR
 
-    CleaningPipeline o-- IDataSet : uses
-    CleaningPipeline o-- ICleaningReport : records to
-    CleaningPipeline ..> IMissingValueHandler : runs
-    CleaningPipeline ..> ITextNormalizer : runs
-    CleaningPipeline ..> IDuplicateRemover : runs
-    CleaningPipeline ..> ISchemaValidator : runs
-    CleaningReport *-- StepRecord : contains
-    TextNormalizerBatch o-- ITextNormalizer : uses
-    CleaningError <|-- DataValidationError
+%% CUSTOM EXCEPTIONS
 
-    class DataSet {
-        -_data
-        +load_data(data)
-        +get_records()
-        +update_data(data)
-    }
-    class MissingValueHandler {
-        -__operations
-        +detect_missing(data)
-        +fill_missing(data, value)
-        +drop_missing(data)
-    }
-    class TextNormalizer {
-        -_case_mode
-        +trim_whitespace(text)
-        +change_case(text)
-        +normalize_text(text)
-    }
-    class PunctuationTextNormalizer {
-        +normalize_text(text)
-    }
-    class TextNormalizerBatch {
-        +normalize_many(texts)
-    }
-    class DuplicateRemover {
-        -_subset
-        +remove_duplicates(data)
-    }
-    class SchemaValidator {
-        +validate_columns(data, schema)
-        +validate_types(data, schema)
-    }
-    class CleaningPipeline {
-        -_steps
-        +add_step(step_item)
-        +clean_data()
-        +run_pipeline()
-    }
-    class CleaningReport {
-        -_steps
-        +record_step(name, details)
-        +generate_report()
-        +display_report()
-    }
-    class StepRecord {
-        +step_name
-        +details
-        +order
-    }
+class CleaningError {
+    <<exception>>
+}
+
+class DataValidationError {
+    <<exception>>
+}
+
+CleaningError <|-- DataValidationError : inherits
+
+%% ABSTRACT INTERFACES
+
+class IDataSet {
+    <<interface>>
+    +data
+    +load_data(data)
+    +get_data()
+    +get_records()
+    +update_data(data)
+}
+
+class IMissingValueHandler {
+    <<interface>>
+    +fill_missing(data, value)
+    +drop_missing(data)
+}
+
+class ITextNormalizer {
+    <<interface>>
+    +trim_whitespace(text)
+    +change_case(text)
+    +normalize_text(text)
+}
+
+class IDuplicateRemover {
+    <<interface>>
+    +remove_duplicates(data)
+}
+
+class ISchemaValidator {
+    <<interface>>
+    +validate_columns(data, schema)
+    +validate_types(data, schema)
+}
+
+class ICleaningPipeline {
+    <<interface>>
+    +dataset
+    +clean_data()
+    +run_pipeline()
+}
+
+class ICleaningReport {
+    <<interface>>
+    +summary
+    +generate_report()
+    +display_report()
+}
+
+%% MAIN CONCRETE CLASSES
+
+class DataSet {
+    -_data
+    +data
+    +load_data(data)
+    +get_data()
+    +get_records()
+    +update_data(data)
+}
+
+class CleaningPipeline {
+    -_dataset
+    -_report
+    -_steps
+    +dataset
+    +report
+    +steps
+    +add_step(step_item)
+    +clean_data()
+    +run_pipeline()
+}
+
+class MissingValueHandler {
+    -__operations
+    +detect_missing(data)
+    +fill_missing(data, value)
+    +drop_missing(data)
+    +get_missing_summary(data)
+    +get_operations()
+}
+
+class TextNormalizer {
+    -_case_mode
+    +case_mode
+    +trim_whitespace(text)
+    +change_case(text)
+    +normalize_text(text)
+}
+
+class PunctuationTextNormalizer {
+    +normalize_text(text)
+}
+
+class DuplicateRemover {
+    -_subset
+    +subset
+    +remove_duplicates(data)
+}
+
+class SchemaValidator {
+    +validate_columns(data, schema)
+    +validate_types(data, schema)
+}
+
+class CleaningReport {
+    -_steps
+    -_initial_rows
+    -_final_rows
+    -_warnings
+    -_summary
+    +summary
+    +initial_rows
+    +final_rows
+    +step_records
+    +set_row_counts(initial_rows, final_rows)
+    +record_step(step_name, details)
+    +add_warning(message)
+    +generate_report()
+    +display_report()
+}
+
+%% SUPPORTING CLASS
+
+class StepRecord {
+    -_step_name
+    -_details
+    -_order
+    +step_name
+    +details
+    +order
+}
+
+%% INTERFACE IMPLEMENTATION
+
+IDataSet <|.. DataSet : implements
+IMissingValueHandler <|.. MissingValueHandler : implements
+ITextNormalizer <|.. TextNormalizer : implements
+IDuplicateRemover <|.. DuplicateRemover : implements
+ISchemaValidator <|.. SchemaValidator : implements
+ICleaningPipeline <|.. CleaningPipeline : implements
+ICleaningReport <|.. CleaningReport : implements
+
+%% INHERITANCE
+
+TextNormalizer <|-- PunctuationTextNormalizer : extends
+
+%% PIPELINE RELATIONSHIPS
+
+CleaningPipeline --> DataSet : manages
+CleaningPipeline --> CleaningReport : uses
+CleaningPipeline ..> IMissingValueHandler : uses
+CleaningPipeline ..> ITextNormalizer : uses
+CleaningPipeline ..> IDuplicateRemover : uses
+CleaningPipeline ..> ISchemaValidator : uses
+
+%% COMPOSITION
+
+CleaningReport *-- StepRecord : contains
 ```
 
 ## Authors
