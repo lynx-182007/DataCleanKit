@@ -3,7 +3,7 @@ DataCleanKit
 An object-oriented Python library for data cleaning, normalization, validation, and reporting.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .contracts import (
     CleaningError,
